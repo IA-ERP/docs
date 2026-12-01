@@ -11,14 +11,14 @@ Documentación oficial y contrato **OpenAPI 3.1** de la API REST de Facturación
 | Recurso | Enlace |
 |---|---|
 | Documentación interactiva | [docs.ia-erp.cl](https://docs.ia-erp.cl) |
-| Contrato OpenAPI 3.1 | [openapi.json](./openapi.json) · `https://api.ia-erp.cl/openapi.json` |
-| Guía optimizada para LLMs | `https://docs.ia-erp.cl/llms.txt` · `https://api.ia-erp.cl/llms.txt` |
+| Contrato OpenAPI 3.1 | [openapi.json](./openapi.json) · `https://dte.ia-erp.cl/openapi.json` |
+| Guía optimizada para LLMs | `https://docs.ia-erp.cl/llms.txt` · `https://dte.ia-erp.cl/llms.txt` |
 | Estado del servicio en vivo | [status.ia-erp.cl](https://status.ia-erp.cl) |
 | Plataforma IA ERP | [ia-erp.cl](https://ia-erp.cl) |
 
 ## Por qué está diseñada para producción desde el día 1
 
-- **Idempotencia obligatoria (`Idempotency-Key`):** reintentos de webhooks de Webpay, Mercado Pago o Flow nunca generan doble emisión en el SII. Claves acotadas por `(empresa, modo, Idempotency-Key)` con estado `incierto` explícito ante cortes de red.
+- **Idempotencia obligatoria (`Idempotency-Key`):** reintentos de webhooks de Webpay, Mercado Pago o Flow nunca generan doble emisión en el SII. Deduplicación por empresa y entorno con conciliación automática y código `idempotency_uncertain` ante cortes de red.
 - **Sandbox real sin riesgo (`sk_test_`):** valida RUT chileno (dígito verificador mod-11), reglas SII por tipo de documento, cálculo neto/IVA 19%, y entrega PDF y XML de prueba sin tocar el SII ni descontar cuota.
 - **Errores estándar RFC 9457 (`application/problem+json`):** cada respuesta de error entrega `type` (`urn:ia-erp:api:<code>`), `code` estable y trazabilidad `X-Request-ID`.
 - **Autocompletado tributario SII:** `GET /v1/contribuyente/{rut}` devuelve razón social y giros oficiales del SII para simplificar tu checkout de Factura 33.
@@ -28,7 +28,7 @@ Documentación oficial y contrato **OpenAPI 3.1** de la API REST de Facturación
 ## Inicio rápido (Boleta Electrónica 39)
 
 ```bash
-curl -X POST https://api.ia-erp.cl/v1/dte \
+curl -X POST https://dte.ia-erp.cl/v1/dte \
   -H "Authorization: Bearer $IA_ERP_API_KEY" \
   -H "Idempotency-Key: ORD-2026-00481" \
   -H "Content-Type: application/json" \
@@ -51,5 +51,5 @@ curl -X POST https://api.ia-erp.cl/v1/dte \
 - `idempotencia-y-errores.mdx`: garantía de cero doble emisión, cuotas mensuales y catálogo RFC 9457.
 - `guias/boleta-factura-nc.mdx`: Boleta 39, Factura 33 con precios netos y Nota de Crédito 61.
 - `guias/integracion-pasarelas.mdx`: patrones de integración con Webpay Plus, Mercado Pago y Flow.
-- `seguridad.mdx`: modelo de seguridad, cifrado, aislamiento y límites de borde.
+- `seguridad.mdx`: protección de credenciales, aislamiento y continuidad operativa.
 - `openapi.json`: especificación OpenAPI 3.1 generada directamente desde los contratos del servidor.

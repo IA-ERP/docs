@@ -29,5 +29,5 @@ Puedes emitir llaves de solo lectura (`["dte:read"]`) para paneles internos o re
 
 ## Seguridad y rotación
 
-- IA ERP almacena únicamente el hash **SHA-256** de tu API key; el secreto completo se muestra una única vez al crearla.
+- IA ERP almacena únicamente un hash criptográfico de tu API key; el secreto completo se muestra una única vez al crearla.
 - Puedes tener dos llaves `sk_live_` activas simultáneamente durante una rotación sin perder idempotencia: la deduplicación es por `(empresa, modo, Idempotency-Key)`.

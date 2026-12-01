@@ -14,11 +14,11 @@ Toda llamada a `POST /v1/dte` **exige** el encabezado `Idempotency-Key` (8 a 128
 | Misma clave + mismo payload (ya emitida) | Devuelve el mismo documento guardado con `Idempotent-Replayed: true` (sin re-emitir al SII) |
 | Misma clave + payload distinto | `409 Conflict` (`idempotency_conflict`) |
 | Misma clave con solicitud aún en vuelo | `409 Conflict` (`idempotency_in_progress`) |
-| Intento previo cayó por timeout/5xx sin confirmación SII | `409 Conflict` (`idempotency_uncertain`) — consulta `GET /v1/dte` antes de emitir con otra clave |
+| Intento previo cayó por timeout/5xx sin confirmación SII | Al reintentar con la misma `Idempotency-Key`, la API intenta conciliar automáticamente y devuelve `201 Created` (`Idempotent-Replayed: true`) si el DTE sí se emitió; si no es posible confirmarlo, responde `409 Conflict` (`idempotency_uncertain`) |
 
 ## Cuota mensual y Rate Limiting
 
-- **Rate limit de borde:** 120 solicitudes/minuto por API key (`429 rate_limited`).
+- **Límite de velocidad (Rate limit):** 120 solicitudes/minuto por API key y por IP (`429 rate_limited`).
 - **Cuota mensual (solo `live`, mes calendario `America/Santiago`):** en cada emisión se devuelven `X-Quota-Limit` y `X-Quota-Remaining`. Al alcanzar el tope responde `429 quota_exceeded`.
 
 ## Errores RFC 9457 (`application/problem+json`)

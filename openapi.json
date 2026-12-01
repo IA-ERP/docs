@@ -7,7 +7,7 @@
           "$schema": {
             "description": "A URL to the JSON Schema for this object.",
             "examples": [
-              "https://api.ia-erp.cl/schemas/DocumentoRespuesta.json"
+              "https://dte.ia-erp.cl/schemas/DocumentoRespuesta.json"
             ],
             "format": "uri",
             "readOnly": true,
@@ -100,7 +100,7 @@
           "$schema": {
             "description": "A URL to the JSON Schema for this object.",
             "examples": [
-              "https://api.ia-erp.cl/schemas/EmitirDTEBody.json"
+              "https://dte.ia-erp.cl/schemas/EmitirDTEBody.json"
             ],
             "format": "uri",
             "readOnly": true,
@@ -202,20 +202,23 @@
           "$schema": {
             "description": "A URL to the JSON Schema for this object.",
             "examples": [
-              "https://api.ia-erp.cl/schemas/ErrorModel.json"
+              "https://dte.ia-erp.cl/schemas/ErrorModel.json"
             ],
             "format": "uri",
             "readOnly": true,
             "type": "string"
           },
           "code": {
-            "description": "Código de error estable urn:ia-erp:api:\u003ccode\u003e",
+            "description": "Código de error estable de IA ERP.",
+            "examples": [
+              "rut_invalido"
+            ],
             "type": "string"
           },
           "detail": {
             "description": "A human-readable explanation specific to this occurrence of the problem.",
             "examples": [
-              "Property foo is required but is missing."
+              "receptor.rut es obligatorio y debe ser un RUT chileno válido"
             ],
             "type": "string"
           },
@@ -230,9 +233,9 @@
             ]
           },
           "instance": {
-            "description": "A URI reference that identifies the specific occurrence of the problem.",
+            "description": "Identificador único de la solicitud (coincide con X-Request-ID).",
             "examples": [
-              "https://example.com/error-log/abc123"
+              "urn:uuid:75acf40d-e49d-4267-9199-fdb9a0f98264"
             ],
             "format": "uri",
             "type": "string"
@@ -248,15 +251,15 @@
           "title": {
             "description": "A short, human-readable summary of the problem type. This value should not change between occurrences of the error.",
             "examples": [
-              "Bad Request"
+              "Datos del DTE inválidos"
             ],
             "type": "string"
           },
           "type": {
             "default": "about:blank",
-            "description": "A URI reference to human-readable documentation for the error.",
+            "description": "URI estable del tipo de problema RFC 9457.",
             "examples": [
-              "https://example.com/errors/example"
+              "urn:ia-erp:api:rut_invalido"
             ],
             "format": "uri",
             "type": "string"
@@ -306,7 +309,7 @@
           "$schema": {
             "description": "A URL to the JSON Schema for this object.",
             "examples": [
-              "https://api.ia-erp.cl/schemas/ListarDTEsOutputBody.json"
+              "https://dte.ia-erp.cl/schemas/ListarDTEsOutputBody.json"
             ],
             "format": "uri",
             "readOnly": true,
@@ -340,7 +343,7 @@
           "$schema": {
             "description": "A URL to the JSON Schema for this object.",
             "examples": [
-              "https://api.ia-erp.cl/schemas/ObtenerDTEOutputBody.json"
+              "https://dte.ia-erp.cl/schemas/ObtenerDTEOutputBody.json"
             ],
             "format": "uri",
             "readOnly": true,
@@ -997,7 +1000,7 @@
   "servers": [
     {
       "description": "Producción y Sandbox (diferenciados por prefijo sk_live_ / sk_test_)",
-      "url": "https://api.ia-erp.cl"
+      "url": "https://dte.ia-erp.cl"
     }
   ]
 }

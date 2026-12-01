@@ -13,7 +13,7 @@ description: "Emite tu primera Boleta Electrónica 39 en Sandbox y descarga el P
     <CodeGroup>
 
     ```bash cURL
-    curl -X POST https://api.ia-erp.cl/v1/dte \
+    curl -X POST https://dte.ia-erp.cl/v1/dte \
       -H "Authorization: Bearer $IA_ERP_API_KEY" \
       -H "Idempotency-Key: ORD-2026-00481" \
       -H "Content-Type: application/json" \
@@ -29,7 +29,7 @@ description: "Emite tu primera Boleta Electrónica 39 en Sandbox y descarga el P
     ```
 
     ```typescript TypeScript / Node
-    const res = await fetch("https://api.ia-erp.cl/v1/dte", {
+    const res = await fetch("https://dte.ia-erp.cl/v1/dte", {
       method: "POST",
       headers: {
         "Authorization": `Bearer ${process.env.IA_ERP_API_KEY}`,
@@ -53,7 +53,7 @@ description: "Emite tu primera Boleta Electrónica 39 en Sandbox y descarga el P
     import requests
 
     res = requests.post(
-        "https://api.ia-erp.cl/v1/dte",
+        "https://dte.ia-erp.cl/v1/dte",
         headers={
             "Authorization": f"Bearer {os.environ['IA_ERP_API_KEY']}",
             "Idempotency-Key": "ORD-2026-00481",
@@ -75,7 +75,7 @@ description: "Emite tu primera Boleta Electrónica 39 en Sandbox y descarga el P
     $response = Http::withToken(env('IA_ERP_API_KEY'))
         ->withHeaders(['Idempotency-Key' => 'ORD-2026-00481'])
         ->timeout(45)
-        ->post('https://api.ia-erp.cl/v1/dte', [
+        ->post('https://dte.ia-erp.cl/v1/dte', [
             'tipo_dte' => 39,
             'referencia_externa' => 'ORD-2026-00481',
             'precios_incluyen_iva' => true,
@@ -110,8 +110,8 @@ description: "Emite tu primera Boleta Electrónica 39 en Sandbox y descarga el P
       "receptor_rut": "66666666-6",
       "receptor_nombre": "Consumidor Final",
       "referencia_externa": "ORD-2026-00481",
-      "pdf_url": "https://api.ia-erp.cl/v1/dte/8c8b6f1a-41b3-4f82-9a14-1f90e8902a11/pdf",
-      "xml_url": "https://api.ia-erp.cl/v1/dte/8c8b6f1a-41b3-4f82-9a14-1f90e8902a11/xml",
+      "pdf_url": "https://dte.ia-erp.cl/v1/dte/8c8b6f1a-41b3-4f82-9a14-1f90e8902a11/pdf",
+      "xml_url": "https://dte.ia-erp.cl/v1/dte/8c8b6f1a-41b3-4f82-9a14-1f90e8902a11/xml",
       "creado_en": "2026-12-01T15:30:00Z"
     }
     ```
@@ -119,7 +119,7 @@ description: "Emite tu primera Boleta Electrónica 39 en Sandbox y descarga el P
   <Step title="Descarga el PDF timbrado para tu comprador">
     ```bash
     curl -L -H "Authorization: Bearer $IA_ERP_API_KEY" \
-      https://api.ia-erp.cl/v1/dte/8c8b6f1a-41b3-4f82-9a14-1f90e8902a11/pdf \
+      https://dte.ia-erp.cl/v1/dte/8c8b6f1a-41b3-4f82-9a14-1f90e8902a11/pdf \
       -o boleta_100421.pdf
     ```
   </Step>

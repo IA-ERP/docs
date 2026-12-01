@@ -8,7 +8,7 @@ description: "Ejemplos reales para los 3 flujos más comunes en ecommerce chilen
 Antes de emitir una Factura 33, puedes consultar los datos oficiales SII del comprador con `GET /v1/contribuyente/{rut}`:
 
 ```bash
-curl https://api.ia-erp.cl/v1/contribuyente/76123456-0 \
+curl https://dte.ia-erp.cl/v1/contribuyente/76123456-0 \
   -H "Authorization: Bearer $IA_ERP_API_KEY"
 ```
 
@@ -75,9 +75,9 @@ Incluye el bloque `referencias` con `codigo_ref: 1` (Anula documento):
 ```bash
 # Copia tributaria normal
 curl -L -H "Authorization: Bearer $IA_ERP_API_KEY" \
-  https://api.ia-erp.cl/v1/dte/{id}/pdf -o boleta.pdf
+  https://dte.ia-erp.cl/v1/dte/{id}/pdf -o boleta.pdf
 
 # Copia cedible (Facturas 33/34)
 curl -L -H "Authorization: Bearer $IA_ERP_API_KEY" \
-  "https://api.ia-erp.cl/v1/dte/{id}/pdf?cedible=true" -o factura_cedible.pdf
+  "https://dte.ia-erp.cl/v1/dte/{id}/pdf?cedible=true" -o factura_cedible.pdf
 ```

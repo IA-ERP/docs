@@ -49,7 +49,7 @@ export async function emitirDocumentoPorOrden(orden: {
     despacho: orden.despacho,
   };
 
-  const res = await fetch("https://api.ia-erp.cl/v1/dte", {
+  const res = await fetch("https://dte.ia-erp.cl/v1/dte", {
     method: "POST",
     headers: {
       Authorization: `Bearer ${process.env.IA_ERP_API_KEY}`,
@@ -92,7 +92,7 @@ def emitir_por_pago_confirmado(orden: dict) -> dict:
         payload["receptor"] = orden["receptor"]
 
     resp = requests.post(
-        "https://api.ia-erp.cl/v1/dte",
+        "https://dte.ia-erp.cl/v1/dte",
         headers={
             "Authorization": f"Bearer {os.environ['IA_ERP_API_KEY']}",
             "Idempotency-Key": f"ORD-{orden['id']}",
