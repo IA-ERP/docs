@@ -1,0 +1,47 @@
+---
+title: "Idempotencia, Cuotas y Errores"
+description: "Garantía de cero doble emisión (Idempotency-Key) y errores estándar RFC 9457."
+---
+
+## Idempotencia obligatoria (`Idempotency-Key`)
+
+Toda llamada a `POST /v1/dte` **exige** el encabezado `Idempotency-Key` (8 a 128 caracteres `[A-Za-z0-9_:.-]`).
+
+**Buena práctica para ecommerce:** usa el identificador único de tu orden de pago (ej. `ORD-2026-00481` o `MP-PAY-987654321`).
+
+| Escenario | Respuesta |
+|---|---|
+| Misma clave + mismo payload (ya emitida) | Devuelve el mismo documento guardado con `Idempotent-Replayed: true` (sin re-emitir al SII) |
+| Misma clave + payload distinto | `409 Conflict` (`idempotency_conflict`) |
+| Misma clave con solicitud aún en vuelo | `409 Conflict` (`idempotency_in_progress`) |
+| Intento previo cayó por timeout/5xx sin confirmación SII | `409 Conflict` (`idempotency_uncertain`) — consulta `GET /v1/dte` antes de emitir con otra clave |
+
+## Cuota mensual y Rate Limiting
+
+- **Rate limit de borde:** 120 solicitudes/minuto por API key (`429 rate_limited`).
+- **Cuota mensual (solo `live`, mes calendario `America/Santiago`):** en cada emisión se devuelven `X-Quota-Limit` y `X-Quota-Remaining`. Al alcanzar el tope responde `429 quota_exceeded`.
+
+## Errores RFC 9457 (`application/problem+json`)
+
+Todos los errores siguen el estándar RFC 9457 con trazabilidad `X-Request-ID`:
+
+```json
+{
+  "type": "urn:ia-erp:api:rut_invalido",
+  "title": "Datos del DTE inválidos",
+  "status": 422,
+  "code": "rut_invalido",
+  "detail": "receptor.rut es obligatorio y debe ser un RUT chileno válido para este tipo de DTE",
+  "instance": "urn:uuid:75acf40d-e49d-4267-9199-fdb9a0f98264"
+}
+```
+
+### Códigos principales
+
+| HTTP | `code` | Cuándo ocurre |
+|---|---|---|
+| `401` | `missing_api_key` / `invalid_api_key` / `revoked_api_key` | Falta Bearer, llave inválida o revocada |
+| `403` | `insufficient_scope` | La llave no tiene `dte:emit` o `dte:read` |
+| `409` | `idempotency_conflict` / `idempotency_in_progress` / `idempotency_uncertain` | Conflicto o estado pendiente de `Idempotency-Key` |
+| `422` | `rut_invalido` / `invalid_dte_payload` / `caf_agotado` / `market_billing_required` | Validación tributaria o CAF agotado |
+| `429` | `rate_limited` / `quota_exceeded` | Límite por minuto o cuota mensual |

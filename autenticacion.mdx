@@ -1,0 +1,33 @@
+---
+title: "Autenticación y Sandbox"
+description: "Prefijos sk_live_ vs sk_test_, permisos (scopes) y aislamiento de entornos."
+---
+
+Todas las rutas `/v1/*` requieren autenticación Bearer:
+
+```http
+Authorization: Bearer sk_live_...
+```
+
+## Entornos (`live` vs `test`)
+
+| Prefijo | Entorno | Envía al SII | Consume cuota | Aislamiento |
+|---|---|---|---|---|
+| `sk_test_...` | Sandbox | **Nunca** | No | Solo ve documentos `test` |
+| `sk_live_...` | Producción | **Sí (SII real)** | Sí (mensual Chile) | Solo ve documentos `live` |
+
+<Warning>
+Las llaves `sk_test_` y `sk_live_` están estrictamente aisladas: una llave de sandbox nunca puede leer, descargar PDF/XML ni interferir con la idempotencia de documentos reales `live`.
+</Warning>
+
+## Permisos (Scopes)
+
+- `dte:emit`: permite emitir documentos en `POST /v1/dte`.
+- `dte:read`: permite listar, consultar estado SII, descargar PDF/XML, revisar folios CAF y consultar contribuyentes.
+
+Puedes emitir llaves de solo lectura (`["dte:read"]`) para paneles internos o reportería sin otorgar capacidad de emisión tributaria.
+
+## Seguridad y rotación
+
+- IA ERP almacena únicamente el hash **SHA-256** de tu API key; el secreto completo se muestra una única vez al crearla.
+- Puedes tener dos llaves `sk_live_` activas simultáneamente durante una rotación sin perder idempotencia: la deduplicación es por `(empresa, modo, Idempotency-Key)`.

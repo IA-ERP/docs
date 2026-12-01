@@ -1,0 +1,56 @@
+{
+  "$schema": "https://mintlify.com/docs.json",
+  "theme": "mint",
+  "name": "IA ERP — API de DTE Chile",
+  "colors": {
+    "primary": "#0F172A",
+    "light": "#2563EB",
+    "dark": "#0F172A"
+  },
+  "navbar": {
+    "links": [
+      {
+        "label": "Soporte",
+        "href": "mailto:cloud@ia-erp.cl"
+      }
+    ],
+    "primary": {
+      "type": "button",
+      "label": "Ir a IA ERP",
+      "href": "https://ia-erp.cl"
+    }
+  },
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Guías",
+        "groups": [
+          {
+            "group": "Primeros pasos",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "autenticacion",
+              "idempotencia-y-errores"
+            ]
+          },
+          {
+            "group": "Documentos SII",
+            "pages": [
+              "guias/boleta-factura-nc"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Referencia API",
+        "openapi": "openapi.json"
+      }
+    ]
+  },
+  "footer": {
+    "socials": {
+      "website": "https://ia-erp.cl"
+    }
+  }
+}

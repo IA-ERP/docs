@@ -1,0 +1,1003 @@
+{
+  "components": {
+    "schemas": {
+      "DocumentoRespuesta": {
+        "additionalProperties": false,
+        "properties": {
+          "$schema": {
+            "description": "A URL to the JSON Schema for this object.",
+            "examples": [
+              "https://api.ia-erp.cl/schemas/DocumentoRespuesta.json"
+            ],
+            "format": "uri",
+            "readOnly": true,
+            "type": "string"
+          },
+          "creado_en": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "estado_sii": {
+            "type": "string"
+          },
+          "fecha_emision": {
+            "type": "string"
+          },
+          "folio": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "id": {
+            "type": "string"
+          },
+          "modo": {
+            "description": "live (SII real) o test (sandbox).",
+            "type": "string"
+          },
+          "monto_exento": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "monto_iva": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "monto_neto": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "monto_total": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "pdf_url": {
+            "type": "string"
+          },
+          "receptor_nombre": {
+            "type": "string"
+          },
+          "receptor_rut": {
+            "type": "string"
+          },
+          "referencia_externa": {
+            "type": "string"
+          },
+          "rut_emisor": {
+            "type": "string"
+          },
+          "tipo_dte": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "track_id": {
+            "type": "string"
+          },
+          "xml_url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "modo",
+          "rut_emisor",
+          "tipo_dte",
+          "folio",
+          "fecha_emision",
+          "monto_neto",
+          "monto_iva",
+          "monto_exento",
+          "monto_total",
+          "estado_sii",
+          "pdf_url",
+          "xml_url",
+          "creado_en"
+        ],
+        "type": "object"
+      },
+      "EmitirDTEBody": {
+        "additionalProperties": false,
+        "properties": {
+          "$schema": {
+            "description": "A URL to the JSON Schema for this object.",
+            "examples": [
+              "https://api.ia-erp.cl/schemas/EmitirDTEBody.json"
+            ],
+            "format": "uri",
+            "readOnly": true,
+            "type": "string"
+          },
+          "despacho": {
+            "description": "Monto de despacho en CLP a sumar como línea adicional (opcional).",
+            "format": "int64",
+            "maximum": 1000000000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "forma_pago": {
+            "default": 1,
+            "description": "1=Contado (defecto), 2=Crédito, 3=Sin costo.",
+            "format": "int64",
+            "maximum": 3,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "items": {
+            "description": "Ítems del documento (1 a 60 líneas).",
+            "items": {
+              "$ref": "#/components/schemas/ItemInput"
+            },
+            "maxItems": 60,
+            "minItems": 1,
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "observaciones": {
+            "description": "Observación opcional en el DTE.",
+            "maxLength": 100,
+            "type": "string"
+          },
+          "perfil_emision_id": {
+            "description": "ID de perfil de giro/logo (opcional).",
+            "maxLength": 50,
+            "type": "string"
+          },
+          "precios_incluyen_iva": {
+            "default": true,
+            "description": "Si true (defecto), los precios unitarios ya incluyen IVA 19%. Usa false para precios netos (Factura 33 B2B).",
+            "type": "boolean"
+          },
+          "receptor": {
+            "$ref": "#/components/schemas/ReceptorInput",
+            "description": "Datos del receptor. Opcional en Boleta 39/41."
+          },
+          "referencia_externa": {
+            "description": "ID de orden o pedido en tu ecommerce (ej. ORD-2026-00481).",
+            "maxLength": 120,
+            "type": "string"
+          },
+          "referencias": {
+            "description": "Referencias tributarias (obligatorias en NC 61 y ND 56).",
+            "items": {
+              "$ref": "#/components/schemas/ReferenciaInput"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "tipo_dte": {
+            "description": "Tipo de DTE SII: 39 (Boleta), 41 (Boleta Exenta), 33 (Factura), 34 (Factura Exenta), 52 (Guía), 56 (Nota de Débito), 61 (Nota de Crédito).",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "tipo_dte",
+          "items"
+        ],
+        "type": "object"
+      },
+      "ErrorDetail": {
+        "additionalProperties": false,
+        "properties": {
+          "location": {
+            "description": "Where the error occurred, e.g. 'body.items[3].tags' or 'path.thing-id'",
+            "type": "string"
+          },
+          "message": {
+            "description": "Error message text",
+            "type": "string"
+          },
+          "value": {
+            "description": "The value at the given location"
+          }
+        },
+        "type": "object"
+      },
+      "ErrorModel": {
+        "additionalProperties": false,
+        "properties": {
+          "$schema": {
+            "description": "A URL to the JSON Schema for this object.",
+            "examples": [
+              "https://api.ia-erp.cl/schemas/ErrorModel.json"
+            ],
+            "format": "uri",
+            "readOnly": true,
+            "type": "string"
+          },
+          "code": {
+            "description": "Código de error estable urn:ia-erp:api:\u003ccode\u003e",
+            "type": "string"
+          },
+          "detail": {
+            "description": "A human-readable explanation specific to this occurrence of the problem.",
+            "examples": [
+              "Property foo is required but is missing."
+            ],
+            "type": "string"
+          },
+          "errors": {
+            "description": "Optional list of individual error details",
+            "items": {
+              "$ref": "#/components/schemas/ErrorDetail"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "instance": {
+            "description": "A URI reference that identifies the specific occurrence of the problem.",
+            "examples": [
+              "https://example.com/error-log/abc123"
+            ],
+            "format": "uri",
+            "type": "string"
+          },
+          "status": {
+            "description": "HTTP status code",
+            "examples": [
+              400
+            ],
+            "format": "int64",
+            "type": "integer"
+          },
+          "title": {
+            "description": "A short, human-readable summary of the problem type. This value should not change between occurrences of the error.",
+            "examples": [
+              "Bad Request"
+            ],
+            "type": "string"
+          },
+          "type": {
+            "default": "about:blank",
+            "description": "A URI reference to human-readable documentation for the error.",
+            "examples": [
+              "https://example.com/errors/example"
+            ],
+            "format": "uri",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "ItemInput": {
+        "additionalProperties": false,
+        "properties": {
+          "cantidad": {
+            "description": "Cantidad entera positiva.",
+            "format": "int64",
+            "maximum": 1000000,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "nombre": {
+            "description": "Descripción del producto o servicio.",
+            "maxLength": 80,
+            "minLength": 1,
+            "type": "string"
+          },
+          "precio_unitario": {
+            "description": "Precio unitario en CLP.",
+            "format": "int64",
+            "maximum": 10000000000,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "sku": {
+            "description": "Código SKU interno (opcional).",
+            "maxLength": 80,
+            "type": "string"
+          }
+        },
+        "required": [
+          "nombre",
+          "cantidad",
+          "precio_unitario"
+        ],
+        "type": "object"
+      },
+      "ListarDTEsOutputBody": {
+        "additionalProperties": false,
+        "properties": {
+          "$schema": {
+            "description": "A URL to the JSON Schema for this object.",
+            "examples": [
+              "https://api.ia-erp.cl/schemas/ListarDTEsOutputBody.json"
+            ],
+            "format": "uri",
+            "readOnly": true,
+            "type": "string"
+          },
+          "documentos": {
+            "items": {
+              "$ref": "#/components/schemas/DocumentoRespuesta"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "has_more": {
+            "type": "boolean"
+          },
+          "next_cursor": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "documentos",
+          "has_more"
+        ],
+        "type": "object"
+      },
+      "ObtenerDTEOutputBody": {
+        "additionalProperties": false,
+        "properties": {
+          "$schema": {
+            "description": "A URL to the JSON Schema for this object.",
+            "examples": [
+              "https://api.ia-erp.cl/schemas/ObtenerDTEOutputBody.json"
+            ],
+            "format": "uri",
+            "readOnly": true,
+            "type": "string"
+          },
+          "creado_en": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "detalle_sii": {
+            "additionalProperties": {},
+            "type": "object"
+          },
+          "estado_actualizado": {
+            "type": "boolean"
+          },
+          "estado_sii": {
+            "type": "string"
+          },
+          "fecha_emision": {
+            "type": "string"
+          },
+          "folio": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "id": {
+            "type": "string"
+          },
+          "modo": {
+            "description": "live (SII real) o test (sandbox).",
+            "type": "string"
+          },
+          "monto_exento": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "monto_iva": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "monto_neto": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "monto_total": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "pdf_url": {
+            "type": "string"
+          },
+          "receptor_nombre": {
+            "type": "string"
+          },
+          "receptor_rut": {
+            "type": "string"
+          },
+          "referencia_externa": {
+            "type": "string"
+          },
+          "rut_emisor": {
+            "type": "string"
+          },
+          "tipo_dte": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "track_id": {
+            "type": "string"
+          },
+          "xml_url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "estado_actualizado",
+          "id",
+          "modo",
+          "rut_emisor",
+          "tipo_dte",
+          "folio",
+          "fecha_emision",
+          "monto_neto",
+          "monto_iva",
+          "monto_exento",
+          "monto_total",
+          "estado_sii",
+          "pdf_url",
+          "xml_url",
+          "creado_en"
+        ],
+        "type": "object"
+      },
+      "ReceptorInput": {
+        "additionalProperties": false,
+        "properties": {
+          "ciudad": {
+            "description": "Ciudad del receptor (opcional).",
+            "maxLength": 20,
+            "type": "string"
+          },
+          "comuna": {
+            "description": "Comuna del receptor (máx. 20 chars SII). Obligatorio en Factura 33/34.",
+            "maxLength": 20,
+            "type": "string"
+          },
+          "direccion": {
+            "description": "Dirección tributaria del receptor (máx. 70 chars SII). Obligatorio en Factura 33/34.",
+            "maxLength": 70,
+            "type": "string"
+          },
+          "email": {
+            "description": "Correo del comprador (opcional).",
+            "maxLength": 80,
+            "type": "string"
+          },
+          "giro": {
+            "description": "Giro del receptor (máx. 40 chars SII). Obligatorio en Factura 33/34.",
+            "maxLength": 40,
+            "type": "string"
+          },
+          "razon_social": {
+            "description": "Razón social o nombre del comprador. Obligatorio en Factura 33/34.",
+            "maxLength": 100,
+            "type": "string"
+          },
+          "rut": {
+            "description": "RUT chileno del receptor. Opcional en Boleta 39/41 (por omisión 66666666-6).",
+            "maxLength": 16,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "ReferenciaInput": {
+        "additionalProperties": false,
+        "properties": {
+          "codigo_ref": {
+            "description": "1=Anula documento, 2=Corrige texto, 3=Corrige montos.",
+            "format": "int64",
+            "maximum": 3,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "fecha_ref": {
+            "description": "Fecha del documento de origen (YYYY-MM-DD).",
+            "maxLength": 10,
+            "minLength": 10,
+            "type": "string"
+          },
+          "folio_ref": {
+            "description": "Folio numérico del documento de origen.",
+            "maxLength": 18,
+            "minLength": 1,
+            "type": "string"
+          },
+          "razon_ref": {
+            "description": "Motivo de la referencia.",
+            "maxLength": 90,
+            "minLength": 1,
+            "type": "string"
+          },
+          "tipo_documento_ref": {
+            "description": "Tipo DTE de origen (ej. 33 o 39).",
+            "maxLength": 4,
+            "minLength": 2,
+            "type": "string"
+          }
+        },
+        "required": [
+          "tipo_documento_ref",
+          "folio_ref",
+          "fecha_ref",
+          "razon_ref",
+          "codigo_ref"
+        ],
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "bearerFormat": "API Key (sk_live_... o sk_test_...)",
+        "description": "Llave de API por empresa emitida desde IA ERP (rol owner). Prefijo sk_live_ emite al SII; sk_test_ ejecuta en sandbox.",
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  },
+  "info": {
+    "contact": {
+      "email": "cloud@ia-erp.cl",
+      "name": "IA ERP",
+      "url": "https://ia-erp.cl"
+    },
+    "description": "API REST de Facturación Electrónica de Mercado ante el SII de Chile (Boletas 39/41, Facturas 33/34, Guías 52, Notas de Crédito/Débito 61/56). Incluye idempotencia estricta (Idempotency-Key), sandbox sin tocar SII (sk_test_), consulta de contribuyentes y folios CAF.",
+    "title": "IA ERP — API Pública de DTE (Chile)",
+    "version": "1.0.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/v1/contribuyente/{rut}": {
+      "get": {
+        "description": "Consulta la información oficial de un contribuyente en el SII para autocompletar el receptor de Factura 33.",
+        "operationId": "consultar-contribuyente",
+        "parameters": [
+          {
+            "description": "RUT chileno a consultar (con o sin puntos/guión).",
+            "in": "path",
+            "name": "rut",
+            "required": true,
+            "schema": {
+              "description": "RUT chileno a consultar (con o sin puntos/guión).",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Consultar razón social y giros SII de un RUT",
+        "tags": [
+          "Utilidades"
+        ]
+      }
+    },
+    "/v1/dte": {
+      "get": {
+        "description": "Lista los documentos emitidos por la empresa mediante la API con paginación por cursor y filtros.",
+        "operationId": "listar-dtes",
+        "parameters": [
+          {
+            "description": "Filtrar por tipo de DTE (ej. 39, 33, 61).",
+            "explode": false,
+            "in": "query",
+            "name": "tipo_dte",
+            "schema": {
+              "description": "Filtrar por tipo de DTE (ej. 39, 33, 61).",
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Filtrar por referencia externa (ID de orden).",
+            "explode": false,
+            "in": "query",
+            "name": "referencia_externa",
+            "schema": {
+              "description": "Filtrar por referencia externa (ID de orden).",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Fecha inicio RFC3339 o YYYY-MM-DD.",
+            "explode": false,
+            "in": "query",
+            "name": "desde",
+            "schema": {
+              "description": "Fecha inicio RFC3339 o YYYY-MM-DD.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Fecha término RFC3339 o YYYY-MM-DD.",
+            "explode": false,
+            "in": "query",
+            "name": "hasta",
+            "schema": {
+              "description": "Fecha término RFC3339 o YYYY-MM-DD.",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Cursor opaco devuelto en next_cursor.",
+            "explode": false,
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "description": "Cursor opaco devuelto en next_cursor.",
+              "type": "string"
+            }
+          },
+          {
+            "explode": false,
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "default": 25,
+              "format": "int64",
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListarDTEsOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Listar DTEs emitidos por API",
+        "tags": [
+          "DTE"
+        ]
+      },
+      "post": {
+        "description": "Emite un Documento Tributario Electrónico (Boleta 39/41, Factura 33/34, Guía 52, Nota de Débito 56 o Nota de Crédito 61) mediante Facturación de Mercado de IA ERP. Exige Idempotency-Key para garantizar cero doble emisión.",
+        "operationId": "emitir-dte",
+        "parameters": [
+          {
+            "description": "Clave única por orden/operación para evitar doble emisión.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "description": "Clave única por orden/operación para evitar doble emisión.",
+              "maxLength": 128,
+              "minLength": 8,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmitirDTEBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentoRespuesta"
+                }
+              }
+            },
+            "description": "Created",
+            "headers": {
+              "Idempotent-Replayed": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-Quota-Limit": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-Quota-Remaining": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Emitir Boleta o DTE al SII",
+        "tags": [
+          "DTE"
+        ]
+      }
+    },
+    "/v1/dte/{id}": {
+      "get": {
+        "description": "Devuelve el detalle del documento emitido y consulta su estado SII vigente.",
+        "operationId": "obtener-dte",
+        "parameters": [
+          {
+            "description": "UUID del documento devuelto por POST /v1/dte.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "UUID del documento devuelto por POST /v1/dte.",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObtenerDTEOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Obtener detalle y estado SII de un DTE",
+        "tags": [
+          "DTE"
+        ]
+      }
+    },
+    "/v1/dte/{id}/pdf": {
+      "get": {
+        "description": "Descarga el PDF timbrado (copia tributaria o cedible con ?cedible=true).",
+        "operationId": "descargar-pdf-dte",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Si true, solicita copia cedible (cuando el DTE la admite).",
+            "explode": false,
+            "in": "query",
+            "name": "cedible",
+            "schema": {
+              "default": false,
+              "description": "Si true, solicita copia cedible (cuando el DTE la admite).",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "contentMediaType": "application/octet-stream",
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "PDF timbrado del DTE"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Descargar PDF del DTE",
+        "tags": [
+          "DTE"
+        ]
+      }
+    },
+    "/v1/dte/{id}/xml": {
+      "get": {
+        "description": "Descarga el archivo XML firmado del DTE.",
+        "operationId": "descargar-xml-dte",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/xml": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "XML firmado del DTE"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Descargar XML firmado del DTE",
+        "tags": [
+          "DTE"
+        ]
+      }
+    },
+    "/v1/empresa/folios": {
+      "get": {
+        "description": "Devuelve los rangos CAF activos, folios usados, disponibles y vencimientos por tipo de DTE.",
+        "operationId": "consultar-folios",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Consultar disponibilidad de folios CAF",
+        "tags": [
+          "Empresa"
+        ]
+      }
+    },
+    "/v1/empresa/perfiles-emision": {
+      "get": {
+        "description": "Lista los perfiles de emisión configurados para la empresa (giro, actividad económica y logo).",
+        "operationId": "listar-perfiles-emision",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Listar perfiles de emisión (giros y logos)",
+        "tags": [
+          "Empresa"
+        ]
+      }
+    }
+  },
+  "servers": [
+    {
+      "description": "Producción y Sandbox (diferenciados por prefijo sk_live_ / sk_test_)",
+      "url": "https://api.ia-erp.cl"
+    }
+  ]
+}

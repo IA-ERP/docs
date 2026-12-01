@@ -1,0 +1,83 @@
+---
+title: "Boleta 39, Factura 33 y Nota de Crédito 61"
+description: "Ejemplos reales para los 3 flujos más comunes en ecommerce chileno."
+---
+
+## Autocompletar Factura 33 en tu checkout
+
+Antes de emitir una Factura 33, puedes consultar los datos oficiales SII del comprador con `GET /v1/contribuyente/{rut}`:
+
+```bash
+curl https://api.ia-erp.cl/v1/contribuyente/76123456-0 \
+  -H "Authorization: Bearer $IA_ERP_API_KEY"
+```
+
+## Factura Electrónica (Tipo 33) con precios netos
+
+Para ventas B2B donde tus precios unitarios son **netos** (sin IVA), pasa `"precios_incluyen_iva": false`:
+
+```json
+{
+  "tipo_dte": 33,
+  "precios_incluyen_iva": false,
+  "referencia_externa": "B2B-2026-0091",
+  "receptor": {
+    "rut": "76123456-0",
+    "razon_social": "COMERCIAL EJEMPLO SPA",
+    "giro": "VENTA AL POR MAYOR DE ARTICULOS",
+    "direccion": "AV PROVIDENCIA 1234",
+    "comuna": "PROVIDENCIA",
+    "email": "pagos@ejemplo.cl"
+  },
+  "items": [
+    { "nombre": "Suscripción anual plataforma", "cantidad": 1, "precio_unitario": 100000 }
+  ]
+}
+```
+
+## Nota de Crédito (Tipo 61) que anula una Boleta o Factura
+
+<Note>
+Para emitir una Nota de Crédito 61 (incluso cuando anula una Boleta 39), la API exige los datos tributarios completos del receptor (`rut`, `razon_social`, `giro`, `direccion` y `comuna`); no se admite el RUT genérico `66666666-6`.
+</Note>
+
+Incluye el bloque `referencias` con `codigo_ref: 1` (Anula documento):
+
+```json
+{
+  "tipo_dte": 61,
+  "precios_incluyen_iva": true,
+  "referencia_externa": "REFUND-ORD-2026-00481",
+  "receptor": {
+    "rut": "76123456-0",
+    "razon_social": "COMERCIAL EJEMPLO SPA",
+    "giro": "VENTA AL POR MAYOR DE ARTICULOS",
+    "direccion": "AV PROVIDENCIA 1234",
+    "comuna": "PROVIDENCIA"
+  },
+  "items": [
+    { "nombre": "Taladro Inalámbrico 18V", "cantidad": 1, "precio_unitario": 89990 }
+  ],
+  "referencias": [
+    {
+      "tipo_documento_ref": "33",
+      "folio_ref": "1420",
+      "fecha_ref": "2026-12-01",
+      "razon_ref": "Anula factura por devolución total",
+      "codigo_ref": 1
+    }
+  ]
+}
+```
+
+## Descargar PDF (copia tributaria o cedible)
+
+```bash
+# Copia tributaria normal
+curl -L -H "Authorization: Bearer $IA_ERP_API_KEY" \
+  https://api.ia-erp.cl/v1/dte/{id}/pdf -o boleta.pdf
+
+# Copia cedible (Facturas 33/34)
+curl -L -H "Authorization: Bearer $IA_ERP_API_KEY" \
+  "https://api.ia-erp.cl/v1/dte/{id}/pdf?cedible=true" -o factura_cedible.pdf
+```

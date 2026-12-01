@@ -1,0 +1,36 @@
+---
+title: "Introducción"
+description: "Emite Boletas 39/41, Facturas 33/34, Guías 52 y Notas de Crédito 61 ante el SII de Chile desde tu ecommerce o sistema propio."
+---
+
+La **API Pública de DTE de IA ERP** te permite integrar Facturación Electrónica de Mercado ante el SII de Chile en minutos, con un contrato REST moderno, idempotencia estricta y un entorno **Sandbox** que nunca toca el SII.
+
+## Características principales
+
+<CardGroup cols={2}>
+  <Card title="Facturación de Mercado SII" icon="file-invoice">
+    Emisión síncrona (~1–2 s) con certificado digital, timbraje CAF, PDF timbrado y XML firmado real.
+  </Card>
+  <Card title="Idempotencia estricta" icon="shield-check">
+    Encabezado `Idempotency-Key` obligatorio en `POST /v1/dte`: reintentar un webhook de pago jamás duplica una boleta.
+  </Card>
+  <Card title="Sandbox sk_test_ gratis" icon="flask">
+    Valida payloads, RUTs, cálculos de IVA y descarga PDF/XML de prueba sin consumir folios ni cuota mensual.
+  </Card>
+  <Card title="Lista para IA y SDKs" icon="sparkles">
+    Contrato OpenAPI 3.1 en `/openapi.json` y resumen `https://api.ia-erp.cl/llms.txt` listo para Cursor, Claude Code y Codex.
+  </Card>
+</CardGroup>
+
+## Requisitos y precio
+
+- **Incluida sin costo adicional** en el plan mensual de IA ERP (**1 UF + IVA/mes** por empresa, cuota base de 1.000 documentos mensuales por API en producción; sandbox ilimitado).
+- Requiere que tu empresa tenga habilitada **Facturación de Mercado** en IA ERP (certificado digital + CAF). El Facturador Gratuito del SII (Portal MIPYME) no es soportado por la API v1.
+
+## Base URL
+
+```text
+https://api.ia-erp.cl
+```
+
+Tanto producción (`sk_live_...`) como sandbox (`sk_test_...`) usan la misma Base URL; el ambiente se determina automáticamente por el prefijo de tu API key.
