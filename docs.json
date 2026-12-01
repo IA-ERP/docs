@@ -1,14 +1,33 @@
 {
   "$schema": "https://mintlify.com/docs.json",
   "theme": "mint",
-  "name": "IA ERP — API de DTE Chile",
+  "name": "IA ERP Developers",
+  "logo": {
+    "light": "/logo/light.svg",
+    "dark": "/logo/dark.svg",
+    "href": "https://ia-erp.cl"
+  },
+  "favicon": "/favicon.svg",
   "colors": {
-    "primary": "#0F172A",
-    "light": "#2563EB",
-    "dark": "#0F172A"
+    "primary": "#2563EB",
+    "light": "#3B82F6",
+    "dark": "#1D4ED8"
+  },
+  "background": {
+    "color": {
+      "light": "#FFFFFF",
+      "dark": "#0A0A0A"
+    }
+  },
+  "appearance": {
+    "default": "light"
   },
   "navbar": {
     "links": [
+      {
+        "label": "Estado del servicio",
+        "href": "https://status.ia-erp.cl"
+      },
       {
         "label": "Soporte",
         "href": "mailto:cloud@ia-erp.cl"
@@ -19,6 +38,14 @@
       "label": "Ir a IA ERP",
       "href": "https://ia-erp.cl"
     }
+  },
+  "contextual": {
+    "options": [
+      "copy",
+      "view",
+      "chatgpt",
+      "claude"
+    ]
   },
   "navigation": {
     "tabs": [
@@ -50,6 +77,7 @@
   },
   "footer": {
     "socials": {
+      "github": "https://github.com/IA-ERP",
       "website": "https://ia-erp.cl"
     }
   }

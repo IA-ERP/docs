@@ -1,99 +1,126 @@
 ---
-title: "Inicio rápido (60 segundos)"
-description: "Emite tu primera Boleta Electrónica 39 en Sandbox y descarga el PDF."
+title: "Inicio rápido"
+description: "Emite tu primera Boleta Electrónica 39 en Sandbox y descarga el PDF en menos de un minuto."
 ---
 
-## 1. Obtén tu API key
+<Steps>
+  <Step title="Genera una llave Sandbox">
+    Desde IA ERP (usuario con rol `owner`), crea una llave con prefijo `sk_test_`. Guárdala en tus variables de entorno como `IA_ERP_API_KEY`.
+  </Step>
+  <Step title="Emite una Boleta Electrónica (Tipo 39)">
+    En Boleta 39 puedes omitir `receptor`: IA ERP completa automáticamente `66666666-6` (Consumidor Final SII) y separa neto e IVA 19% desde `precios_incluyen_iva: true`.
 
-Desde IA ERP (usuario con rol `owner`), genera una llave de pruebas (`sk_test_...`) o producción (`sk_live_...`). Guárdala en tus variables de entorno como `IA_ERP_API_KEY`.
+    <CodeGroup>
 
-## 2. Emite una Boleta Electrónica (Tipo 39)
-
-En Boleta 39 no necesitas enviar datos del comprador: si omites `receptor`, IA ERP completa automáticamente `66666666-6` (Consumidor Final SII) y calcula el neto e IVA 19% desde `precios_incluyen_iva: true`.
-
-<CodeGroup>
-
-```bash cURL
-curl -X POST https://api.ia-erp.cl/v1/dte \
-  -H "Authorization: Bearer $IA_ERP_API_KEY" \
-  -H "Idempotency-Key: ORD-2026-00481" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "tipo_dte": 39,
-    "referencia_externa": "ORD-2026-00481",
-    "precios_incluyen_iva": true,
-    "items": [
-      { "nombre": "Taladro Inalámbrico 18V", "cantidad": 1, "precio_unitario": 89990 }
-    ],
-    "despacho": 4990
-  }'
-```
-
-```typescript TypeScript / Node
-const res = await fetch("https://api.ia-erp.cl/v1/dte", {
-  method: "POST",
-  headers: {
-    "Authorization": `Bearer ${process.env.IA_ERP_API_KEY}`,
-    "Idempotency-Key": "ORD-2026-00481",
-    "Content-Type": "application/json",
-  },
-  body: JSON.stringify({
-    tipo_dte: 39,
-    referencia_externa: "ORD-2026-00481",
-    precios_incluyen_iva: true,
-    items: [{ nombre: "Taladro Inalámbrico 18V", cantidad: 1, precio_unitario: 89990 }],
-    despacho: 4990,
-  }),
-});
-const dte = await res.json();
-console.log(dte.folio, dte.pdf_url);
-```
-
-```python Python
-import os, requests
-
-res = requests.post(
-    "https://api.ia-erp.cl/v1/dte",
-    headers={
-        "Authorization": f"Bearer {os.environ['IA_ERP_API_KEY']}",
-        "Idempotency-Key": "ORD-2026-00481",
-    },
-    json={
+    ```bash cURL
+    curl -X POST https://api.ia-erp.cl/v1/dte \
+      -H "Authorization: Bearer $IA_ERP_API_KEY" \
+      -H "Idempotency-Key: ORD-2026-00481" \
+      -H "Content-Type: application/json" \
+      -d '{
         "tipo_dte": 39,
         "referencia_externa": "ORD-2026-00481",
-        "precios_incluyen_iva": True,
-        "items": [{"nombre": "Taladro Inalámbrico 18V", "cantidad": 1, "precio_unitario": 89990}],
-        "despacho": 4990,
-    },
-    timeout=45,
-)
-dte = res.json()
-print(dte["folio"], dte["pdf_url"])
-```
+        "precios_incluyen_iva": true,
+        "items": [
+          { "nombre": "Taladro Inalámbrico 18V", "cantidad": 1, "precio_unitario": 89990 }
+        ],
+        "despacho": 4990
+      }'
+    ```
 
-</CodeGroup>
+    ```typescript TypeScript / Node
+    const res = await fetch("https://api.ia-erp.cl/v1/dte", {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${process.env.IA_ERP_API_KEY}`,
+        "Idempotency-Key": "ORD-2026-00481",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        tipo_dte: 39,
+        referencia_externa: "ORD-2026-00481",
+        precios_incluyen_iva: true,
+        items: [{ nombre: "Taladro Inalámbrico 18V", cantidad: 1, precio_unitario: 89990 }],
+        despacho: 4990,
+      }),
+    });
+    const dte = await res.json();
+    console.log(dte.folio, dte.pdf_url);
+    ```
 
-## 3. Respuesta (`201 Created`)
+    ```python Python
+    import os
+    import requests
 
-```json
-{
-  "id": "8c8b6f1a-41b3-4f82-9a14-1f90e8902a11",
-  "modo": "test",
-  "rut_emisor": "76123456-0",
-  "tipo_dte": 39,
-  "folio": 100421,
-  "fecha_emision": "2026-12-01",
-  "monto_neto": 79815,
-  "monto_iva": 15165,
-  "monto_exento": 0,
-  "monto_total": 94980,
-  "estado_sii": "sandbox_aceptado",
-  "track_id": "TEST-100421",
-  "receptor_rut": "66666666-6",
-  "receptor_nombre": "Consumidor Final",
-  "referencia_externa": "ORD-2026-00481",
-  "pdf_url": "https://api.ia-erp.cl/v1/dte/8c8b6f1a-41b3-4f82-9a14-1f90e8902a11/pdf",
-  "xml_url": "https://api.ia-erp.cl/v1/dte/8c8b6f1a-41b3-4f82-9a14-1f90e8902a11/xml",
-  "creado_en": "2026-12-01T15:30:00Z"
-}
-```
+    res = requests.post(
+        "https://api.ia-erp.cl/v1/dte",
+        headers={
+            "Authorization": f"Bearer {os.environ['IA_ERP_API_KEY']}",
+            "Idempotency-Key": "ORD-2026-00481",
+        },
+        json={
+            "tipo_dte": 39,
+            "referencia_externa": "ORD-2026-00481",
+            "precios_incluyen_iva": True,
+            "items": [{"nombre": "Taladro Inalámbrico 18V", "cantidad": 1, "precio_unitario": 89990}],
+            "despacho": 4990,
+        },
+        timeout=45,
+    )
+    dte = res.json()
+    print(dte["folio"], dte["pdf_url"])
+    ```
+
+    ```php PHP / Laravel
+    $response = Http::withToken(env('IA_ERP_API_KEY'))
+        ->withHeaders(['Idempotency-Key' => 'ORD-2026-00481'])
+        ->timeout(45)
+        ->post('https://api.ia-erp.cl/v1/dte', [
+            'tipo_dte' => 39,
+            'referencia_externa' => 'ORD-2026-00481',
+            'precios_incluyen_iva' => true,
+            'items' => [
+                ['nombre' => 'Taladro Inalámbrico 18V', 'cantidad' => 1, 'precio_unitario' => 89990],
+            ],
+            'despacho' => 4990,
+        ]);
+
+    $dte = $response->json();
+    ```
+
+    </CodeGroup>
+  </Step>
+  <Step title="Recibe folio, totales y URLs de PDF y XML">
+    La API responde `201 Created` con el documento timbrado:
+
+    ```json
+    {
+      "id": "8c8b6f1a-41b3-4f82-9a14-1f90e8902a11",
+      "modo": "test",
+      "rut_emisor": "76123456-0",
+      "tipo_dte": 39,
+      "folio": 100421,
+      "fecha_emision": "2026-12-01",
+      "monto_neto": 79815,
+      "monto_iva": 15165,
+      "monto_exento": 0,
+      "monto_total": 94980,
+      "estado_sii": "sandbox_aceptado",
+      "track_id": "TEST-100421",
+      "receptor_rut": "66666666-6",
+      "receptor_nombre": "Consumidor Final",
+      "referencia_externa": "ORD-2026-00481",
+      "pdf_url": "https://api.ia-erp.cl/v1/dte/8c8b6f1a-41b3-4f82-9a14-1f90e8902a11/pdf",
+      "xml_url": "https://api.ia-erp.cl/v1/dte/8c8b6f1a-41b3-4f82-9a14-1f90e8902a11/xml",
+      "creado_en": "2026-12-01T15:30:00Z"
+    }
+    ```
+  </Step>
+  <Step title="Descarga el PDF timbrado para tu comprador">
+    ```bash
+    curl -L -H "Authorization: Bearer $IA_ERP_API_KEY" \
+      https://api.ia-erp.cl/v1/dte/8c8b6f1a-41b3-4f82-9a14-1f90e8902a11/pdf \
+      -o boleta_100421.pdf
+    ```
+  </Step>
+</Steps>
