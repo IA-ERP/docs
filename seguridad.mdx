@@ -1,0 +1,26 @@
+---
+title: "Seguridad y arquitectura"
+description: "Cómo protegemos tus llaves de API, credenciales SII, aislamiento multi-empresa y trazabilidad."
+---
+
+La API Pública de DTE de IA ERP está diseñada con defensa en profundidad desde el borde en Cloudflare hasta el almacenamiento transaccional en PostgreSQL.
+
+## Protección de credenciales y llaves
+
+- **Hash SHA-256 en reposo:** IA ERP nunca almacena tu API key (`sk_live_` o `sk_test_`) en texto plano. El secreto completo se muestra una sola vez al crear la llave y se verifica por hash criptográfico.
+- **Cifrado autenticado AES-256-GCM:** las credenciales de emisión asociadas a cada empresa se almacenan cifradas con AAD ligado estrictamente al identificador de la empresa.
+- **Permisos mínimos (scopes):** separa credenciales de emisión (`dte:emit`) de credenciales de consulta/reportería (`dte:read`).
+- **Revocación inmediata:** al revocar una llave, cualquier solicitud posterior recibe `401 revoked_api_key` de forma inmediata.
+
+## Aislamiento estricto por empresa y entorno
+
+- Cada consulta (`GET /v1/dte`, `GET /v1/dte/{id}`, `/pdf`, `/xml`) filtra obligatoriamente por `(company_id, modo)`.
+- Una llave de pruebas (`sk_test_`) jamás puede acceder a documentos reales (`live`), ni una llave `live` puede resolver folios de Sandbox.
+- La idempotencia se aplica por `(company_id, modo, Idempotency-Key)`, por lo que puedes rotar tus llaves `sk_live_` sin riesgo de duplicar emisiones.
+
+## Protección de borde y observabilidad
+
+- **Rate limiting en el borde (Cloudflare):** 120 solicitudes/minuto por IP y por hash SHA-256 de API key con encabezado estándar `Retry-After: 60`.
+- **Bloqueo de rutas internas y anti-SSRF:** el borde aplica allowlist estricta de rutas públicas, normalización anti-traversal y limpieza de encabezados internos.
+- **Trazabilidad extremo a extremo:** cada respuesta incluye `X-Request-ID` y los errores siguen RFC 9457 (`application/problem+json`) sin filtrar detalles internos de infraestructura.
+- **Monitoreo externo público:** disponibilidad y latencia verificables en tiempo real en [status.ia-erp.cl](https://status.ia-erp.cl).

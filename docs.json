@@ -64,7 +64,14 @@
           {
             "group": "Documentos SII",
             "pages": [
-              "guias/boleta-factura-nc"
+              "guias/boleta-factura-nc",
+              "guias/integracion-pasarelas"
+            ]
+          },
+          {
+            "group": "Seguridad y operación",
+            "pages": [
+              "seguridad"
             ]
           }
         ]

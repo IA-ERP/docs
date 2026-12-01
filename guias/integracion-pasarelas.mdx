@@ -1,0 +1,118 @@
+---
+title: "Integración con pasarelas de pago"
+description: "Conecta Webpay Plus, Mercado Pago o Flow a POST /v1/dte sin riesgo de boletas duplicadas."
+---
+
+El patrón correcto en cualquier ecommerce chileno es emitir el DTE **únicamente desde tu backend** cuando la pasarela confirma el pago aprobado, usando el ID del pago u orden como `Idempotency-Key`.
+
+## Reglas de oro para webhooks de pago
+
+1. **Verifica la firma o consulta el pago directamente en la pasarela** antes de emitir el DTE (nunca confíes solo en la redirección del navegador del cliente).
+2. **Deriva `Idempotency-Key` de forma determinística** desde tu orden o pago aprobado (`ORD-2026-00481`, `TBK-BUY-00481`, `MP-PAY-987654321`). Si la pasarela reenvía el webhook 5 veces en paralelo, la API emite exactamente 1 documento.
+3. **Guarda `id`, `folio`, `pdf_url` y `xml_url` junto a tu orden** para reenviar el comprobante al comprador sin volver a emitir.
+4. **Si recibes `409 idempotency_uncertain` o un timeout de red**, consulta `GET /v1/dte?referencia_externa=ORD-2026-00481` antes de emitir con una nueva clave.
+
+## Ejemplo completo: webhook de pago a Boleta 39 o Factura 33
+
+<CodeGroup>
+
+```typescript TypeScript (Next.js / Node)
+export async function emitirDocumentoPorOrden(orden: {
+  id: string;
+  requiereFactura: boolean;
+  receptor?: { rut: string; razonSocial: string; giro: string; direccion: string; comuna: string; email?: string };
+  items: Array<{ nombre: string; cantidad: number; precioBruto: number; sku?: string }>;
+  despacho: number;
+}) {
+  const payload = {
+    tipo_dte: orden.requiereFactura ? 33 : 39,
+    referencia_externa: orden.id,
+    precios_incluyen_iva: true,
+    ...(orden.requiereFactura && orden.receptor
+      ? {
+          receptor: {
+            rut: orden.receptor.rut,
+            razon_social: orden.receptor.razonSocial,
+            giro: orden.receptor.giro,
+            direccion: orden.receptor.direccion,
+            comuna: orden.receptor.comuna,
+            email: orden.receptor.email,
+          },
+        }
+      : {}),
+    items: orden.items.map((i) => ({
+      nombre: i.nombre.slice(0, 80),
+      cantidad: i.cantidad,
+      precio_unitario: i.precioBruto,
+      sku: i.sku,
+    })),
+    despacho: orden.despacho,
+  };
+
+  const res = await fetch("https://api.ia-erp.cl/v1/dte", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${process.env.IA_ERP_API_KEY}`,
+      "Idempotency-Key": `ORD-${orden.id}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(payload),
+    signal: AbortSignal.timeout(45_000),
+  });
+
+  if (res.status === 201 || res.status === 200) {
+    return res.json();
+  }
+  const problem = await res.json();
+  throw new Error(`Error IA ERP [${problem.code}]: ${problem.detail} (req=${problem.instance})`);
+}
+```
+
+```python Python (FastAPI / Django)
+import os
+import requests
+
+def emitir_por_pago_confirmado(orden: dict) -> dict:
+    es_factura = orden.get("tipo_documento") == "factura"
+    payload = {
+        "tipo_dte": 33 if es_factura else 39,
+        "referencia_externa": orden["id"],
+        "precios_incluyen_iva": True,
+        "items": [
+            {
+                "nombre": it["nombre"][:80],
+                "cantidad": int(it["cantidad"]),
+                "precio_unitario": int(it["precio_bruto"]),
+            }
+            for it in orden["items"]
+        ],
+        "despacho": int(orden.get("despacho", 0)),
+    }
+    if es_factura:
+        payload["receptor"] = orden["receptor"]
+
+    resp = requests.post(
+        "https://api.ia-erp.cl/v1/dte",
+        headers={
+            "Authorization": f"Bearer {os.environ['IA_ERP_API_KEY']}",
+            "Idempotency-Key": f"ORD-{orden['id']}",
+        },
+        json=payload,
+        timeout=45,
+    )
+    if resp.status_code in (200, 201):
+        return resp.json()
+    problem = resp.json()
+    raise RuntimeError(f"IA ERP {problem.get('code')}: {problem.get('detail')}")
+```
+
+</CodeGroup>
+
+## Mapeo recomendado de `Idempotency-Key` por pasarela
+
+| Pasarela | Evento que dispara la emisión | `Idempotency-Key` sugerida |
+|---|---|---|
+| **Transbank Webpay Plus** | `commit` exitoso (`response_code === 0`) | `TBK-{buy_order}` |
+| **Mercado Pago** | Webhook `payment` con `status === "approved"` | `MP-PAY-{payment_id}` |
+| **Flow** | Confirmación `payment/getStatus` con `status === 2` | `FLOW-{commerceOrder}` |
+| **Transferencia bancaria** | Conciliación de pago aprobada | `TRF-{order_id}` |
