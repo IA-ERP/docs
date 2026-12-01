@@ -1,26 +1,32 @@
 ---
 title: "Documentación API de DTE"
-description: "Emite Boletas 39/41, Facturas 33/34, Guías 52 y Notas de Crédito 61 ante el SII de Chile desde tu ecommerce o sistema propio."
+description: "Emite Boletas 39/41, Facturas 33/34, Guías 52 y Notas de Crédito 61 ante el SII de Chile desde tu ecommerce, POS o ERP."
 ---
 
-Integra Facturación Electrónica de Mercado ante el SII de Chile con una API REST JSON, idempotencia estricta por orden y un entorno Sandbox que nunca toca el SII.
+Integra **Facturación Electrónica de Mercado ante el SII de Chile** con una API REST JSON moderna: idempotencia estricta por orden, webhooks firmados con HMAC-SHA256, PDF carta y térmico 80 mm POS, y un entorno Sandbox que nunca toca el SII.
 
 <CardGroup cols={2}>
   <Card title="Inicio rápido en 60 segundos" icon="bolt" href="/quickstart">
     Emite tu primera Boleta 39 en Sandbox y descarga el PDF timbrado y el XML.
   </Card>
+  <Card title="SDKs oficiales (TypeScript y Python)" icon="code" href="/sdks">
+    Clientes oficiales con cero dependencias, reintentos idempotentes y verificación de webhooks.
+  </Card>
+  <Card title="Webhooks firmados (HMAC-SHA256)" icon="webhook" href="/guias/webhooks">
+    Recibe notificaciones en tiempo real al emitirse o actualizarse un DTE ante el SII.
+  </Card>
+  <Card title="PDF térmico 80 mm para POS" icon="print" href="/guias/pdf-termico">
+    Descarga tickets de 80 mm listos para impresoras térmicas con timbre electrónico PDF417.
+  </Card>
   <Card title="Boleta 39, Factura 33 y NC 61" icon="file-invoice" href="/guias/boleta-factura-nc">
     Flujos completos para ecommerce, ventas B2B con precios netos y devoluciones.
-  </Card>
-  <Card title="Autenticación y Sandbox" icon="key" href="/autenticacion">
-    Prefijos `sk_live_` y `sk_test_`, scopes mínimos y rotación sin cortes.
   </Card>
   <Card title="Idempotencia y errores RFC 9457" icon="shield-check" href="/idempotencia-y-errores">
     Evita emisiones duplicadas ante reintentos de Webpay, Mercado Pago o Flow.
   </Card>
 </CardGroup>
 
-## Base URL y contrato
+## Base URL y descubrimiento
 
 ```text
 https://dte.ia-erp.cl
@@ -28,28 +34,44 @@ https://dte.ia-erp.cl
 
 Producción (`sk_live_`) y Sandbox (`sk_test_`) comparten la misma Base URL. El entorno se selecciona automáticamente por el prefijo de tu API key.
 
-- **Especificación OpenAPI 3.1:** `https://dte.ia-erp.cl/openapi.json`
-- **Resumen para agentes IA (Cursor, Claude Code, Codex):** `https://dte.ia-erp.cl/llms.txt`
-- **Estado del servicio en vivo:** [status.ia-erp.cl](https://status.ia-erp.cl)
+| Recurso | URL |
+|---|---|
+| Base URL | `https://dte.ia-erp.cl/v1` |
+| Especificación OpenAPI 3.1 | `https://dte.ia-erp.cl/openapi.json` |
+| Resumen para agentes IA (`llms.txt`) | `https://dte.ia-erp.cl/llms.txt` |
+| Estado en tiempo real | [status.ia-erp.cl](https://status.ia-erp.cl) |
+| Repositorios y SDKs | [github.com/IA-ERP](https://github.com/IA-ERP) |
+
+## Documentos soportados (SII Chile)
+
+| Código | Documento | Receptor obligatorio | Copia cedible | Ticket 80 mm |
+|---:|---|:---:|:---:|:---:|
+| `39` | Boleta Electrónica | No (default `66666666-6`) | No | Sí |
+| `41` | Boleta Exenta Electrónica | No (default `66666666-6`) | No | Sí |
+| `33` | Factura Electrónica | Sí | Sí | Sí |
+| `34` | Factura No Afecta o Exenta | Sí | Sí | Sí |
+| `52` | Guía de Despacho Electrónica | Sí | Según traslado | Sí |
+| `61` | Nota de Crédito Electrónica | Sí + `referencias` | No | Sí |
+| `56` | Nota de Débito Electrónica | Sí + `referencias` | No | Sí |
 
 ## Requisitos y plan incluido
 
 La API pública está **incluida sin cargo adicional** en el plan mensual de IA ERP (**1 UF + IVA/mes** por empresa, con cuota base de 1.000 documentos mensuales en producción y Sandbox ilimitado).
 
 <Note>
-La API v1 opera exclusivamente sobre **Facturación de Mercado de IA ERP** (empresa con certificado digital y folios CAF cargados). El Facturador Gratuito del SII (Portal MIPYME) no está habilitado para emisión vía API.
+La API v1 opera exclusivamente sobre **Facturación de Mercado de IA ERP** (empresa con certificado digital y folios CAF administrados con reposición automática). El Facturador Gratuito del SII (Portal MIPYME) no está habilitado para emisión vía API.
 </Note>
 
 ## Preguntas frecuentes
 
 <AccordionGroup>
   <Accordion title="¿Qué pasa si mi pasarela de pagos reenvía el mismo webhook dos veces?">
-    Si envías el identificador único de tu orden en el encabezado `Idempotency-Key`, la API garantiza una única emisión ante el SII y responde el mismo documento con `Idempotent-Replayed: true`.
+    Si envías el identificador único de tu orden en el encabezado `Idempotency-Key`, la API garantiza una única emisión ante el SII y devuelve el mismo documento con `Idempotent-Replayed: true`.
   </Accordion>
   <Accordion title="¿Cómo autocompleto razón social y giro cuando un cliente pide Factura 33?">
-    Llama a `GET /v1/contribuyente/{rut}` desde tu checkout. La API consulta los datos tributarios oficiales del SII para precargar el formulario antes de emitir.
+    Llama a `GET /v1/contribuyente/{rut}` desde tu backend. La API consulta los datos tributarios oficiales del SII para precargar el formulario antes de emitir.
   </Accordion>
   <Accordion title="¿El entorno Sandbox consume folios CAF o cuota mensual?">
-    No. Las llaves con prefijo `sk_test_` validan el payload completo (RUT, IVA, campos obligatorios y referencias) y generan PDF y XML de prueba sin comunicarse con el SII ni descontar cuota.
+    No. Las llaves `sk_test_` validan el payload completo (RUT, IVA, campos obligatorios y referencias) y generan PDF carta, PDF térmico 80 mm y XML de prueba sin comunicarse con el SII ni descontar cuota.
   </Accordion>
 </AccordionGroup>

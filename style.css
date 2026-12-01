@@ -1,33 +1,58 @@
-/* IA ERP Docs — refinamiento tipográfico y visual alineado con ia-erp.cl */
+/* IA ERP Docs — sistema tipográfico y visual alineado con ia-erp.cl */
 :root {
   --iaerp-ink: #0a0a0a;
   --iaerp-accent: #2563eb;
+  --iaerp-accent-soft: rgba(37, 99, 235, 0.08);
   --iaerp-border-light: #e5e5e5;
   --iaerp-border-dark: #262626;
 }
 
+body {
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
 h1, h2, h3 {
-  letter-spacing: -0.025em;
+  letter-spacing: -0.028em;
+  font-weight: 600;
+}
+
+table,
+code,
+pre,
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
 table {
-  font-variant-numeric: tabular-nums;
+  border-collapse: separate;
+  border-spacing: 0;
 }
 
 table th {
   font-weight: 600;
   text-transform: none;
-  letter-spacing: 0;
+  letter-spacing: -0.01em;
+}
+
+:not(pre) > code {
+  border-radius: 6px;
+  padding: 0.12em 0.38em;
+  font-size: 0.875em;
 }
 
 a.card,
 [data-component-part="card"] {
-  transition: border-color 160ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  border-radius: 14px;
+  transition: border-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 a.card:hover,
 [data-component-part="card"]:hover {
+  border-color: var(--iaerp-accent);
+  box-shadow: 0 8px 24px -14px rgba(37, 99, 235, 0.35);
   transform: translateY(-1px);
 }
 
@@ -39,5 +64,6 @@ a.card:hover,
   a.card:hover,
   [data-component-part="card"]:hover {
     transform: none;
+    box-shadow: none;
   }
 }

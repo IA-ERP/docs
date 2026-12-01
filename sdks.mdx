@@ -1,0 +1,86 @@
+---
+title: "SDKs Oficiales"
+description: "Clientes oficiales de TypeScript/JavaScript y Python con cero dependencias, reintentos idempotentes y verificación HMAC de webhooks."
+---
+
+Los SDKs oficiales de IA ERP son código abierto (licencia MIT), tienen **cero dependencias en tiempo de ejecución** y cubren 100% del contrato v1 (emisión, consultas, PDF carta y térmico 80 mm, XML, contribuyentes y webhooks firmados).
+
+<CardGroup cols={2}>
+  <Card title="@ia-erp/dte (TypeScript / JS)" icon="js" href="https://github.com/IA-ERP/sdk-ts">
+    Node 20+, Cloudflare Workers, Bun y Deno. Tipado estricto y Web Crypto nativo.
+  </Card>
+  <Card title="ia-erp-dte (Python 3.10+)" icon="python" href="https://github.com/IA-ERP/sdk-python">
+    100% librería estándar de Python. Sin dependencias externas.
+  </Card>
+</CardGroup>
+
+## Instalación y emisión en 10 líneas
+
+<CodeGroup>
+```ts TypeScript / Node / Workers
+// npm install github:IA-ERP/sdk-ts
+import { IaErpClient } from "@ia-erp/dte";
+
+const client = new IaErpClient({ apiKey: process.env.IAERP_DTE_API_KEY! });
+
+const { documento, replayed } = await client.dte.emitir(
+  {
+    tipo_dte: 39,
+    precios_incluyen_iva: true,
+    referencia_externa: "ORD-2026-00481",
+    items: [{ nombre: "Plan Mensual", cantidad: 1, precio_unitario: 19990 }],
+  },
+  { idempotencyKey: "ORD-2026-00481" },
+);
+
+// Descargar ticket térmico 80 mm o PDF carta
+const pdf80mm = await client.dte.pdf(documento.id, { formato: "termico_80mm" });
+```
+
+```python Python 3.10+
+# pip install git+https://github.com/IA-ERP/sdk-python.git
+import os
+from ia_erp_dte import IaErpClient
+
+client = IaErpClient(api_key=os.environ["IAERP_DTE_API_KEY"])
+
+res = client.dte.emitir(
+    {
+        "tipo_dte": 39,
+        "precios_incluyen_iva": True,
+        "referencia_externa": "ORD-2026-00481",
+        "items": [{"nombre": "Plan Mensual", "cantidad": 1, "precio_unitario": 19990}],
+    },
+    idempotency_key="ORD-2026-00481",
+)
+
+pdf_80mm = client.dte.pdf(res.documento["id"], formato="termico_80mm")
+```
+</CodeGroup>
+
+## Manejo de errores RFC 9457
+
+Ambos SDKs convierten cualquier respuesta de error de la API en `IaErpApiError` con `status`, `code`, `detail` y `requestId` (útil para trazabilidad en soporte):
+
+<CodeGroup>
+```ts TypeScript
+import { IaErpApiError } from "@ia-erp/dte";
+
+try {
+  await client.dte.emitir(payload, { idempotencyKey: orderId });
+} catch (err) {
+  if (err instanceof IaErpApiError) {
+    console.error(err.status, err.code, err.detail, err.requestId);
+  }
+}
+```
+
+```python Python
+from ia_erp_dte import IaErpApiError
+
+try:
+    client.dte.emitir(payload, idempotency_key=order_id)
+except IaErpApiError as err:
+    print(err.status, err.code, err.detail, err.request_id)
+```
+</CodeGroup>

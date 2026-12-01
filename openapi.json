@@ -1,6 +1,98 @@
 {
   "components": {
     "schemas": {
+      "CrearWebhookBody": {
+        "additionalProperties": false,
+        "properties": {
+          "$schema": {
+            "description": "A URL to the JSON Schema for this object.",
+            "examples": [
+              "https://dte.ia-erp.cl/schemas/CrearWebhookBody.json"
+            ],
+            "format": "uri",
+            "readOnly": true,
+            "type": "string"
+          },
+          "descripcion": {
+            "description": "Etiqueta opcional para identificar el destino.",
+            "maxLength": 120,
+            "type": "string"
+          },
+          "eventos": {
+            "description": "Eventos suscritos: dte.emitido, dte.estado_actualizado (por defecto ambos).",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 10,
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "url": {
+            "description": "URL HTTPS pública donde recibirás los eventos POST JSON.",
+            "maxLength": 512,
+            "minLength": 12,
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "type": "object"
+      },
+      "CrearWebhookOutputBody": {
+        "additionalProperties": false,
+        "properties": {
+          "$schema": {
+            "description": "A URL to the JSON Schema for this object.",
+            "examples": [
+              "https://dte.ia-erp.cl/schemas/CrearWebhookOutputBody.json"
+            ],
+            "format": "uri",
+            "readOnly": true,
+            "type": "string"
+          },
+          "creado_en": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "descripcion": {
+            "type": "string"
+          },
+          "eventos": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "modo": {
+            "type": "string"
+          },
+          "secret": {
+            "description": "Secreto HMAC-SHA256 (whsec_...). Guárdalo ahora: se muestra una única vez.",
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "secret",
+          "id",
+          "modo",
+          "url",
+          "eventos",
+          "creado_en"
+        ],
+        "type": "object"
+      },
       "DocumentoRespuesta": {
         "additionalProperties": false,
         "properties": {
@@ -91,6 +183,31 @@
           "pdf_url",
           "xml_url",
           "creado_en"
+        ],
+        "type": "object"
+      },
+      "EliminarWebhookOutputBody": {
+        "additionalProperties": false,
+        "properties": {
+          "$schema": {
+            "description": "A URL to the JSON Schema for this object.",
+            "examples": [
+              "https://dte.ia-erp.cl/schemas/EliminarWebhookOutputBody.json"
+            ],
+            "format": "uri",
+            "readOnly": true,
+            "type": "string"
+          },
+          "eliminado": {
+            "type": "string"
+          },
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "eliminado"
         ],
         "type": "object"
       },
@@ -337,6 +454,33 @@
         ],
         "type": "object"
       },
+      "ListarWebhooksOutputBody": {
+        "additionalProperties": false,
+        "properties": {
+          "$schema": {
+            "description": "A URL to the JSON Schema for this object.",
+            "examples": [
+              "https://dte.ia-erp.cl/schemas/ListarWebhooksOutputBody.json"
+            ],
+            "format": "uri",
+            "readOnly": true,
+            "type": "string"
+          },
+          "webhooks": {
+            "items": {
+              "$ref": "#/components/schemas/WebhookResumen"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "webhooks"
+        ],
+        "type": "object"
+      },
       "ObtenerDTEOutputBody": {
         "additionalProperties": false,
         "properties": {
@@ -438,6 +582,43 @@
         ],
         "type": "object"
       },
+      "ProbarWebhookOutputBody": {
+        "additionalProperties": false,
+        "properties": {
+          "$schema": {
+            "description": "A URL to the JSON Schema for this object.",
+            "examples": [
+              "https://dte.ia-erp.cl/schemas/ProbarWebhookOutputBody.json"
+            ],
+            "format": "uri",
+            "readOnly": true,
+            "type": "string"
+          },
+          "delivery_id": {
+            "type": "string"
+          },
+          "detalle": {
+            "type": "string"
+          },
+          "entregado": {
+            "type": "boolean"
+          },
+          "evento": {
+            "type": "string"
+          },
+          "status_code": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "delivery_id",
+          "evento",
+          "entregado",
+          "status_code"
+        ],
+        "type": "object"
+      },
       "ReceptorInput": {
         "additionalProperties": false,
         "properties": {
@@ -520,6 +701,44 @@
           "fecha_ref",
           "razon_ref",
           "codigo_ref"
+        ],
+        "type": "object"
+      },
+      "WebhookResumen": {
+        "additionalProperties": false,
+        "properties": {
+          "creado_en": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "descripcion": {
+            "type": "string"
+          },
+          "eventos": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "modo": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "modo",
+          "url",
+          "eventos",
+          "creado_en"
         ],
         "type": "object"
       }
@@ -784,6 +1003,17 @@
               "description": "UUID del documento devuelto por POST /v1/dte.",
               "type": "string"
             }
+          },
+          {
+            "description": "Si true (defecto), consulta el estado SII vigente en vivo.",
+            "explode": false,
+            "in": "query",
+            "name": "refrescar",
+            "schema": {
+              "default": true,
+              "description": "Si true (defecto), consulta el estado SII vigente en vivo.",
+              "type": "boolean"
+            }
           }
         ],
         "responses": {
@@ -821,7 +1051,7 @@
     },
     "/v1/dte/{id}/pdf": {
       "get": {
-        "description": "Descarga el PDF timbrado (copia tributaria o cedible con ?cedible=true).",
+        "description": "Descarga el PDF timbrado en formato carta (con opción ?cedible=true) o ticket térmico POS de 80 mm (?formato=termico_80mm) con timbre electrónico PDF417.",
         "operationId": "descargar-pdf-dte",
         "parameters": [
           {
@@ -833,14 +1063,29 @@
             }
           },
           {
-            "description": "Si true, solicita copia cedible (cuando el DTE la admite).",
+            "description": "Si true, solicita copia cedible (sólo formato carta y cuando el DTE la admite).",
             "explode": false,
             "in": "query",
             "name": "cedible",
             "schema": {
               "default": false,
-              "description": "Si true, solicita copia cedible (cuando el DTE la admite).",
+              "description": "Si true, solicita copia cedible (sólo formato carta y cuando el DTE la admite).",
               "type": "boolean"
+            }
+          },
+          {
+            "description": "Formato del PDF: carta (estándar SII) o termico_80mm (impresoras POS de 80 mm con timbre PDF417).",
+            "explode": false,
+            "in": "query",
+            "name": "formato",
+            "schema": {
+              "default": "carta",
+              "description": "Formato del PDF: carta (estándar SII) o termico_80mm (impresoras POS de 80 mm con timbre PDF417).",
+              "enum": [
+                "carta",
+                "termico_80mm"
+              ],
+              "type": "string"
             }
           }
         ],
@@ -873,7 +1118,7 @@
             "bearerAuth": []
           }
         ],
-        "summary": "Descargar PDF del DTE",
+        "summary": "Descargar PDF del DTE (carta o térmico 80 mm)",
         "tags": [
           "DTE"
         ]
@@ -993,6 +1238,182 @@
         "summary": "Listar perfiles de emisión (giros y logos)",
         "tags": [
           "Empresa"
+        ]
+      }
+    },
+    "/v1/webhooks": {
+      "get": {
+        "description": "Lista los webhooks activos de la empresa en el modo de la API key (live o test). Nunca devuelve secretos.",
+        "operationId": "listar-webhooks",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListarWebhooksOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Listar webhooks activos",
+        "tags": [
+          "Webhooks"
+        ]
+      },
+      "post": {
+        "description": "Registra una URL HTTPS para recibir notificaciones firmadas (X-IAERP-Signature) de eventos DTE. El secreto whsec_ se entrega una sola vez en esta respuesta.",
+        "operationId": "crear-webhook",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CrearWebhookBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CrearWebhookOutputBody"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Registrar endpoint de webhook firmado (HMAC-SHA256)",
+        "tags": [
+          "Webhooks"
+        ]
+      }
+    },
+    "/v1/webhooks/{id}": {
+      "delete": {
+        "description": "Desactiva de inmediato un webhook activo. Las entregas futuras se detienen.",
+        "operationId": "eliminar-webhook",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EliminarWebhookOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Desactivar webhook",
+        "tags": [
+          "Webhooks"
+        ]
+      }
+    },
+    "/v1/webhooks/{id}/test": {
+      "post": {
+        "description": "Envía de inmediato un evento dte.webhook_test firmado con HMAC-SHA256 al endpoint configurado y devuelve el código HTTP de respuesta.",
+        "operationId": "probar-webhook",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProbarWebhookOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Enviar evento de prueba firmado a un webhook",
+        "tags": [
+          "Webhooks"
         ]
       }
     }

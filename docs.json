@@ -8,9 +8,17 @@
     "href": "https://ia-erp.cl"
   },
   "favicon": "/favicon.svg",
+  "fonts": {
+    "heading": {
+      "family": "Geist"
+    },
+    "body": {
+      "family": "Geist"
+    }
+  },
   "colors": {
     "primary": "#2563EB",
-    "light": "#3B82F6",
+    "light": "#60A5FA",
     "dark": "#1D4ED8"
   },
   "background": {
@@ -22,10 +30,34 @@
   "appearance": {
     "default": "light"
   },
+  "interaction": {
+    "drilldown": true
+  },
+  "api": {
+    "playground": {
+      "display": "interactive"
+    },
+    "examples": {
+      "languages": [
+        "curl",
+        "typescript",
+        "python",
+        "php"
+      ]
+    }
+  },
+  "feedback": {
+    "thumbsRating": true,
+    "suggestEdit": true
+  },
   "navbar": {
     "links": [
       {
-        "label": "Estado del servicio",
+        "label": "GitHub",
+        "href": "https://github.com/IA-ERP"
+      },
+      {
+        "label": "Estado",
         "href": "https://status.ia-erp.cl"
       },
       {
@@ -58,7 +90,15 @@
               "introduction",
               "quickstart",
               "autenticacion",
-              "idempotencia-y-errores"
+              "sdks"
+            ]
+          },
+          {
+            "group": "Integración avanzada",
+            "pages": [
+              "idempotencia-y-errores",
+              "guias/webhooks",
+              "guias/pdf-termico"
             ]
           },
           {
