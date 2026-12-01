@@ -6,19 +6,19 @@ description: "Clientes oficiales de TypeScript/JavaScript y Python con cero depe
 Los SDKs oficiales de IA ERP son código abierto (licencia MIT), tienen **cero dependencias en tiempo de ejecución** y cubren 100% del contrato v1 (emisión, consultas, PDF carta y térmico 80 mm, XML, contribuyentes y webhooks firmados).
 
 <CardGroup cols={2}>
-  <Card title="@ia-erp/dte (TypeScript / JS)" icon="js" href="https://github.com/IA-ERP/sdk-ts">
-    Node 20+, Cloudflare Workers, Bun y Deno. Tipado estricto y Web Crypto nativo.
+  <Card title="@ia-erp/dte (npm)" icon="js" href="https://www.npmjs.com/package/@ia-erp/dte">
+    `npm install @ia-erp/dte` — Node 20+, Bun, Deno y runtimes Web Fetch/Web Crypto. Tipado estricto y provenance verificado.
   </Card>
-  <Card title="ia-erp-dte (Python 3.10+)" icon="python" href="https://github.com/IA-ERP/sdk-python">
-    100% librería estándar de Python. Sin dependencias externas.
+  <Card title="ia-erp-dte (PyPI)" icon="python" href="https://pypi.org/project/ia-erp-dte/">
+    `pip install ia-erp-dte` — Python 3.10+ (PEP 561 `py.typed`), 100% librería estándar sin dependencias externas.
   </Card>
 </CardGroup>
 
 ## Instalación y emisión en 10 líneas
 
 <CodeGroup>
-```ts TypeScript / Node / Workers
-// npm install github:IA-ERP/sdk-ts
+```ts TypeScript / JavaScript
+// npm install @ia-erp/dte
 import { IaErpClient } from "@ia-erp/dte";
 
 const client = new IaErpClient({ apiKey: process.env.IAERP_DTE_API_KEY! });
@@ -38,7 +38,7 @@ const pdf80mm = await client.dte.pdf(documento.id, { formato: "termico_80mm" });
 ```
 
 ```python Python 3.10+
-# pip install git+https://github.com/IA-ERP/sdk-python.git
+# pip install ia-erp-dte
 import os
 from ia_erp_dte import IaErpClient
 
