@@ -758,9 +758,9 @@
       "name": "IA ERP",
       "url": "https://ia-erp.cl"
     },
-    "description": "API REST de Facturación Electrónica de Mercado ante el SII de Chile (Boletas 39/41, Facturas 33/34, Guías 52, Notas de Crédito/Débito 61/56). Incluye idempotencia estricta (Idempotency-Key), sandbox sin tocar SII (sk_test_), consulta de contribuyentes y folios CAF.",
+    "description": "API REST de Facturación Electrónica ante el SII de Chile sobre IA ERP V8 (Boletas 39/41, Facturas 33/34, Guías 52, Notas de Crédito/Débito 61/56). Soporta Facturación de Mercado (certificado digital + CAF) y Facturador Gratuito Centralizado SII, con idempotencia estricta (Idempotency-Key), sandbox sin tocar SII (sk_test_), webhooks HMAC-SHA256, PDF carta/térmico 80mm y aislamiento multi-tenant con PostgreSQL RLS.",
     "title": "IA ERP — API Pública de DTE (Chile)",
-    "version": "1.0.0"
+    "version": "2.0.0"
   },
   "openapi": "3.1.0",
   "paths": {

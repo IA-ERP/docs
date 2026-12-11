@@ -14,6 +14,7 @@ La API Pública de DTE de IA ERP está diseñada para operar flujos tributarios 
 
 ## Aislamiento estricto y continuidad tributaria
 
+- **Aislamiento multi-tenant a nivel de base de datos (PostgreSQL RLS):** todas las tablas operativas aplican `ENABLE` + `FORCE ROW LEVEL SECURITY` por `company_id` con rol `NOBYPASSRLS`, garantizando separación estricta entre empresas.
 - **Separación total entre Sandbox y Producción:** una llave `sk_test_` jamás accede a documentos reales (`live`), ni consume folios CAF ni cuota mensual.
 - **Gestión automática de folios CAF:** cuando tu volumen crece (por ejemplo, en campañas Cyber o fines de semana), la plataforma gestiona la disponibilidad de folios ante el SII de forma automática para evitar detenciones en tu checkout.
 - **Trazabilidad extremo a extremo:** cada solicitud recibe un identificador `X-Request-ID` y errores estándar RFC 9457 (`application/problem+json`) para diagnóstico rápido.

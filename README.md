@@ -6,7 +6,7 @@
 
 # IA ERP — API Pública de DTE (Chile)
 
-Documentación oficial y contrato **OpenAPI 3.1** de la API REST de Facturación Electrónica de Mercado ante el SII de Chile (**Boletas 39/41, Facturas 33/34, Guías 52, Notas de Débito 56 y Notas de Crédito 61**).
+Documentación oficial y contrato **OpenAPI 3.1 (v2.0.0 — IA ERP V8)** de la API REST de Facturación Electrónica ante el SII de Chile (**Boletas 39/41, Facturas 33/34, Guías 52, Notas de Débito 56 y Notas de Crédito 61**), compatible con **Facturación de Mercado (CAF)** y **Facturador Gratuito Centralizado SII**.
 
 | Recurso | Enlace |
 |---|---|

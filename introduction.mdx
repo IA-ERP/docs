@@ -3,7 +3,7 @@ title: "Documentación API de DTE"
 description: "Emite Boletas 39/41, Facturas 33/34, Guías 52 y Notas de Crédito 61 ante el SII de Chile desde tu ecommerce, POS o ERP."
 ---
 
-Integra **Facturación Electrónica de Mercado ante el SII de Chile** con una API REST JSON moderna: idempotencia estricta por orden, webhooks firmados con HMAC-SHA256, PDF carta y térmico 80 mm POS, y un entorno Sandbox que nunca toca el SII.
+Integra **Facturación Electrónica ante el SII de Chile sobre IA ERP V8** con una API REST JSON moderna: soporta **Facturación de Mercado** (certificado digital + CAF) y **Facturador Gratuito Centralizado SII** (sin subir `.pfx`), con idempotencia estricta por orden, webhooks firmados con HMAC-SHA256, PDF carta y térmico 80 mm POS, y un entorno Sandbox que nunca toca el SII.
 
 <CardGroup cols={2}>
   <Card title="Inicio rápido en 60 segundos" icon="bolt" href="/quickstart">
@@ -59,7 +59,7 @@ Producción (`sk_live_`) y Sandbox (`sk_test_`) comparten la misma Base URL. El 
 La API pública está **incluida sin cargo adicional** en el plan mensual de IA ERP (**1 UF + IVA/mes** por empresa, con cuota base de 1.000 documentos mensuales en producción y Sandbox ilimitado).
 
 <Note>
-La API v1 opera exclusivamente sobre **Facturación de Mercado de IA ERP** (empresa con certificado digital y folios CAF administrados con reposición automática). El Facturador Gratuito del SII (Portal MIPYME) no está habilitado para emisión vía API.
+Sobre **IA ERP V8**, la API opera tanto con **Facturación de Mercado** (certificado digital y folios CAF administrados) como con **Facturador Gratuito Centralizado del SII** (configurado en V8 con RUT firmante + Clave Tributaria + clave de certificado centralizado, sin subir `.pfx`). La empresa elige su proveedor tributario y la API mantiene el mismo contrato REST.
 </Note>
 
 ## Preguntas frecuentes
